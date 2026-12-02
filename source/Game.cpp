@@ -4,6 +4,7 @@
 #include "io/FileSystem.hpp"
 #include "render/Material.hpp"
 #include "scene/GameObject.hpp"
+#include "scene/components/AnimationComponent.hpp"
 #include "scene/components/CameraComponent.hpp"
 #include <GLFW/glfw3.h>
 
@@ -55,6 +56,18 @@ bool Game::Init() {
   gunObject->SetParent(camera);
   gunObject->SetPosition(glm::vec3(0.75f, -0.5f, -0.75f));
   gunObject->SetScale(glm::vec3(-1.0f, 1.0f, 1.0f));
+
+  if (auto anim = gunObject->GetComponent<eng::AnimationComponent>()) {
+    if (auto bullet = gunObject->FindChildByName("bullet_33")) {
+      bullet->SetActive(false);
+    }
+
+    if (auto fire = gunObject->FindChildByName("BOOM_35")) {
+      fire->SetActive(false);
+    }
+
+    anim->Play("shoot", false);
+  }
 
   auto light = m_scene->CreateObject("Light");
   auto lightComp = new eng::LightComponent();

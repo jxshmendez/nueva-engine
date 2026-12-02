@@ -25,6 +25,9 @@ public:
   bool isAlive();
   void MarkForDestroy();
 
+  void SetActive(bool active);
+  bool isActive() const;
+
   void AddComponent(Component* component);
   template <typename T, typename = typename std::enable_if_t<
                             std::is_base_of_v<Component, T>>>
@@ -42,6 +45,8 @@ public:
 
     return nullptr;
   }
+
+  GameObject* FindChildByName(const std::string& name);
 
   const glm::vec3& GetPosition() const;
   glm::vec3 GetWorldPosition() const;
@@ -72,6 +77,7 @@ private:
   glm::vec3 m_position = glm::vec3(0.0f);
   glm::quat m_rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
   glm::vec3 m_scale = glm::vec3(1.0f);
+  bool m_active = true;
 
   friend class Scene;
 };
