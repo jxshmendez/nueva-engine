@@ -41,6 +41,10 @@ void cursorPositionCallback(GLFWwindow* window, double xpos, double ypos) {
   inputManager.SetMousePositionCurrent(currentPos);
 }
 
+void framebufferSizeCallback(GLFWwindow*, int width, int height) {
+  glViewport(0, 0, width, height);
+}
+
 Engine& Engine::GetInstance() {
 
   static Engine instance;
@@ -81,6 +85,11 @@ bool Engine::Init(int width, int height) {
   glfwSetKeyCallback(m_window, keyCallback);
   glfwSetMouseButtonCallback(m_window, mouseButtonCallback);
   glfwSetCursorPosCallback(m_window, cursorPositionCallback);
+  glfwSetFramebufferSizeCallback(m_window, framebufferSizeCallback);
+
+  int fbWidth = 0, fbHeight = 0;
+  glfwGetFramebufferSize(m_window, &fbWidth, &fbHeight);
+  glViewport(0, 0, fbWidth, fbHeight);
 
   m_graphicsAPI.Init();
   return m_application->Init();
@@ -113,7 +122,9 @@ void Engine::Run() {
 
     int width, height = 0;
     glfwGetWindowSize(m_window, &width, &height);
-    float aspect = static_cast<float>(width) / static_cast<float>(height);
+    float aspect = height > 0
+                       ? static_cast<float>(width) / static_cast<float>(height)
+                       : 1.0f;
 
     if (m_currentScene) {
 

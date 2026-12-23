@@ -8,6 +8,7 @@
 #include "graphics/VertexLayout.hpp"
 #include "input/InputManager.hpp"
 #include "io/FileSystem.hpp"
+#include "physics/PhysicsManager.hpp"
 #include "render/Material.hpp"
 #include "render/Mesh.hpp"
 #include "render/RenderQueue.hpp"
