@@ -66,7 +66,7 @@ bool Game::Init() {
       fire->SetActive(false);
     }
 
-    anim->Play("shoot", false);
+    anim->Play("shoot", true);
   }
 
   auto light = m_scene->CreateObject("Light");
