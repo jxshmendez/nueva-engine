@@ -4,6 +4,7 @@
 // clang-format on
 #include "Engine.hpp"
 #include "input/InputManager.hpp"
+#include "physics/PhysicsManager.hpp"
 #include "render/RenderQueue.hpp"
 #include "scene/components/CameraComponent.hpp"
 #include <iostream>
@@ -92,6 +93,7 @@ bool Engine::Init(int width, int height) {
   glViewport(0, 0, fbWidth, fbHeight);
 
   m_graphicsAPI.Init();
+  m_physicsManager.Init();
   return m_application->Init();
 }
 
@@ -111,6 +113,8 @@ void Engine::Run() {
     float deltaTime =
         std::chrono::duration<float>(now - m_lastTimePoint).count();
     m_lastTimePoint = now;
+
+    m_physicsManager.Update(deltaTime);
 
     m_application->Update(deltaTime);
 
@@ -171,6 +175,8 @@ InputManager& Engine::GetInputManager() { return m_inputManager; }
 GraphicsAPI& Engine::GetGraphicsAPI() { return m_graphicsAPI; }
 
 RenderQueue& Engine::GetRenderQueue() { return m_renderQueue; }
+
+PhysicsManager& Engine::GetPhysicsManager() { return m_physicsManager; }
 
 FileSystem& Engine::GetFileSystem() { return m_fileSystem; }
 

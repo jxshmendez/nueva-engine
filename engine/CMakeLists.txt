@@ -49,8 +49,8 @@ add_library(Engine
         source/scene/components/LightComponent.cpp
         source/scene/components/AnimationComponent.hpp
         source/scene/components/AnimationComponent.cpp
-        source/physics/PhysicsManager.cpp
         source/physics/PhysicsManager.hpp
+        source/physics/PhysicsManager.cpp
         source/eng.hpp
         source/io/FileSystem.hpp
         source/io/FileSystem.cpp

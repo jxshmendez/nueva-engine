@@ -1,6 +1,7 @@
 #include "physics/PhysicsManager.hpp"
 #include "BulletCollision/CollisionDispatch/btCollisionDispatcher.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
+#include "LinearMath/btScalar.h"
 #include "LinearMath/btVector3.h"
 
 #include <btBulletCollisionCommon.h>
@@ -27,7 +28,12 @@ void PhysicsManager::Init() {
   m_world->setGravity(btVector3(0, -9.81f, 0));
 }
 
-void PhysicsManager::Update(float deltaTime) {}
+void PhysicsManager::Update(float deltaTime) {
+
+  const btScalar fixedTimeStep = 1.0f / 60.0f;
+  const int maxSubsteps = 4;
+  m_world->stepSimulation(deltaTime, maxSubsteps, fixedTimeStep);
+}
 
 btDiscreteDynamicsWorld* PhysicsManager::GetWorld() { return m_world.get(); }
 

@@ -10,7 +10,6 @@ class btDiscreteDynamicsWorld;
 namespace eng {
 
 class PhysicsManager {
-
 public:
   PhysicsManager();
   ~PhysicsManager();
