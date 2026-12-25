@@ -49,8 +49,14 @@ add_library(Engine
         source/scene/components/LightComponent.cpp
         source/scene/components/AnimationComponent.hpp
         source/scene/components/AnimationComponent.cpp
+        source/scene/components/PhysicsComponent.hpp
+        source/scene/components/PhysicsComponent.cpp
         source/physics/PhysicsManager.hpp
         source/physics/PhysicsManager.cpp
+        source/physics/Collider.hpp
+        source/physics/Collider.cpp
+        source/physics/RigidBody.hpp
+        source/physics/RigidBody.cpp
         source/eng.hpp
         source/io/FileSystem.hpp
         source/io/FileSystem.cpp

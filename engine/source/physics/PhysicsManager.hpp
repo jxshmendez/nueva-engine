@@ -9,6 +9,8 @@ class btDiscreteDynamicsWorld;
 
 namespace eng {
 
+class RigidBody;
+
 class PhysicsManager {
 public:
   PhysicsManager();
@@ -16,6 +18,9 @@ public:
 
   void Init();
   void Update(float deltaTime);
+
+  void AddRigidBody(RigidBody* body);
+  void RemoveRigidBody(RigidBody* body);
 
   btDiscreteDynamicsWorld* GetWorld();
 
