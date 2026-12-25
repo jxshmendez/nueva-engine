@@ -4,6 +4,7 @@
 // clang-format on
 #include "Engine.hpp"
 #include "input/InputManager.hpp"
+#include "physics/PhysicsManager.hpp"
 #include "render/RenderQueue.hpp"
 #include "scene/components/CameraComponent.hpp"
 #include <iostream>
@@ -39,6 +40,10 @@ void cursorPositionCallback(GLFWwindow* window, double xpos, double ypos) {
 
   glm::vec2 currentPos(static_cast<float>(xpos), static_cast<float>(ypos));
   inputManager.SetMousePositionCurrent(currentPos);
+}
+
+void framebufferSizeCallback(GLFWwindow*, int width, int height) {
+  glViewport(0, 0, width, height);
 }
 
 Engine& Engine::GetInstance() {
@@ -81,8 +86,14 @@ bool Engine::Init(int width, int height) {
   glfwSetKeyCallback(m_window, keyCallback);
   glfwSetMouseButtonCallback(m_window, mouseButtonCallback);
   glfwSetCursorPosCallback(m_window, cursorPositionCallback);
+  glfwSetFramebufferSizeCallback(m_window, framebufferSizeCallback);
+
+  int fbWidth = 0, fbHeight = 0;
+  glfwGetFramebufferSize(m_window, &fbWidth, &fbHeight);
+  glViewport(0, 0, fbWidth, fbHeight);
 
   m_graphicsAPI.Init();
+  m_physicsManager.Init();
   return m_application->Init();
 }
 
@@ -103,6 +114,8 @@ void Engine::Run() {
         std::chrono::duration<float>(now - m_lastTimePoint).count();
     m_lastTimePoint = now;
 
+    m_physicsManager.Update(deltaTime);
+
     m_application->Update(deltaTime);
 
     m_graphicsAPI.SetClearColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -113,7 +126,9 @@ void Engine::Run() {
 
     int width, height = 0;
     glfwGetWindowSize(m_window, &width, &height);
-    float aspect = static_cast<float>(width) / static_cast<float>(height);
+    float aspect = height > 0
+                       ? static_cast<float>(width) / static_cast<float>(height)
+                       : 1.0f;
 
     if (m_currentScene) {
 
@@ -160,6 +175,8 @@ InputManager& Engine::GetInputManager() { return m_inputManager; }
 GraphicsAPI& Engine::GetGraphicsAPI() { return m_graphicsAPI; }
 
 RenderQueue& Engine::GetRenderQueue() { return m_renderQueue; }
+
+PhysicsManager& Engine::GetPhysicsManager() { return m_physicsManager; }
 
 FileSystem& Engine::GetFileSystem() { return m_fileSystem; }
 
