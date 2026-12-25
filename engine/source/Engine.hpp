@@ -1,4 +1,5 @@
 #pragma once
+// clang-format off
 #include "Application.hpp"
 #include "graphics/GraphicsAPI.hpp"
 #include "graphics/Texture.hpp"
@@ -6,9 +7,11 @@
 #include "io/FileSystem.hpp"
 #include "render/RenderQueue.hpp"
 #include "scene/Scene.hpp"
+#include "physics/PhysicsManager.hpp"
 #include <chrono>
 #include <memory>
 
+//clang-format on
 struct GLFWwindow;
 namespace eng {
 
@@ -34,6 +37,7 @@ public:
   InputManager& GetInputManager();
   GraphicsAPI& GetGraphicsAPI();
   RenderQueue& GetRenderQueue();
+  PhysicsManager& GetPhysicsManager();
   FileSystem& GetFileSystem();
   TextureManager& GetTextureManager();
 
@@ -49,6 +53,7 @@ private:
   RenderQueue m_renderQueue;
   FileSystem m_fileSystem;
   TextureManager m_textureManager;
+  PhysicsManager m_physicsManager;
   std::unique_ptr<Scene> m_currentScene;
 };
 } // namespace eng
