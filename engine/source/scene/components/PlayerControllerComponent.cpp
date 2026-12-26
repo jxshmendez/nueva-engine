@@ -12,7 +12,7 @@ void PlayerControllerComponent::Update(float deltaTime) {
   auto& inputManager = Engine::GetInstance().GetInputManager();
   auto rotation = m_owner->GetRotation();
 
-  if (inputManager.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT)) {
+  if (inputManager.IsMousePositionChanged()) {
 
     auto& oldPos = inputManager.GetMousePositionOld();
     auto& currentPos = inputManager.GetMousePositionCurrent();
@@ -21,16 +21,19 @@ void PlayerControllerComponent::Update(float deltaTime) {
     float deltaY = currentPos.y - oldPos.y;
 
     // rotate around Y axis
-    float yAngle = -deltaX * m_sensitivity * deltaTime;
-    glm::quat yRot = glm::angleAxis(yAngle, glm::vec3(0.0f, 1.0f, 0.0f));
+    float yDeltaAngle = -deltaX * m_sensitivity * deltaTime;
+    m_yRot += yDeltaAngle;
+    glm::quat yRot =
+        glm::angleAxis(glm::radians(m_yRot), glm::vec3(0.0f, 1.0f, 0.0f));
 
     // rotate around X axis
-    float xAngle = -deltaY * m_sensitivity * deltaTime;
-    glm::vec3 right = rotation * glm::vec3(1.0f, 0.0f, 0.0f);
-    glm::quat xRot = glm::angleAxis(xAngle, right);
+    float xDeltaAngle = -deltaY * m_sensitivity * deltaTime;
+    m_xRot += xDeltaAngle;
+    m_xRot = std::clamp(m_xRot, -89.0f, 89.0f);
+    glm::quat xRot =
+        glm::angleAxis(glm::radians(m_xRot), glm::vec3(1.0f, 0.0f, 0.0f));
 
-    glm::quat deltaRot = yRot + xRot;
-    rotation = glm::normalize(deltaRot * rotation);
+    rotation = glm::normalize(yRot * xRot);
 
     m_owner->SetRotation(rotation);
   }

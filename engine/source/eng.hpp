@@ -9,6 +9,7 @@
 #include "input/InputManager.hpp"
 #include "io/FileSystem.hpp"
 #include "physics/Collider.hpp"
+#include "physics/KinematicCharacterController.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/RigidBody.hpp"
 #include "render/Material.hpp"

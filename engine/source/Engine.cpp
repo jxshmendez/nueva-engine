@@ -40,6 +40,8 @@ void cursorPositionCallback(GLFWwindow* window, double xpos, double ypos) {
 
   glm::vec2 currentPos(static_cast<float>(xpos), static_cast<float>(ypos));
   inputManager.SetMousePositionCurrent(currentPos);
+
+  inputManager.SetMousePositionChanged(true);
 }
 
 void framebufferSizeCallback(GLFWwindow*, int width, int height) {
@@ -87,6 +89,7 @@ bool Engine::Init(int width, int height) {
   glfwSetMouseButtonCallback(m_window, mouseButtonCallback);
   glfwSetCursorPosCallback(m_window, cursorPositionCallback);
   glfwSetFramebufferSizeCallback(m_window, framebufferSizeCallback);
+  glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
   int fbWidth = 0, fbHeight = 0;
   glfwGetFramebufferSize(m_window, &fbWidth, &fbHeight);
@@ -153,6 +156,8 @@ void Engine::Run() {
 
     m_inputManager.SetMousePositionOld(
         m_inputManager.GetMousePositionCurrent());
+
+    m_inputManager.SetMousePositionChanged(false);
   }
 }
 
