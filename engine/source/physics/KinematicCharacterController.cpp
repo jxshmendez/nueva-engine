@@ -66,10 +66,23 @@ glm::quat KinematicCharacterController::GetRotation() const {
   return glm::quat(rot.w(), rot.x(), rot.y(), rot.z());
 }
 
-void KinematicCharacterController::Walk(const glm::vec3& direction) {}
+void KinematicCharacterController::Walk(const glm::vec3& direction) {
 
-void KinematicCharacterController::Jump(const glm::vec3& direction) {}
+  m_controller->setWalkDirection(btVector3(
+      btScalar(direction.x), btScalar(direction.y), btScalar(direction.z)));
+}
 
-bool KinematicCharacterController::OnGround() const {}
+void KinematicCharacterController::Jump(const glm::vec3& direction) {
+
+  if (m_controller->onGround()) {
+    m_controller->jump(btVector3(btScalar(direction.x), btScalar(direction.y),
+                                 btScalar(direction.z)));
+  }
+}
+
+bool KinematicCharacterController::OnGround() const {
+
+  return m_controller->onGround();
+}
 
 } // namespace eng
