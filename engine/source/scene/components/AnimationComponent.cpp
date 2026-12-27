@@ -153,6 +153,8 @@ void AnimationComponent::Play(const std::string& name, bool loop) {
   }
 }
 
+bool AnimationComponent::IsPlaying() const { return m_isPlaying; }
+
 void AnimationComponent::BuildBindings() {
 
   m_bindings.clear();

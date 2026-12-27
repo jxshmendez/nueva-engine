@@ -1,18 +1,25 @@
 #include "PlayerControllerComponent.hpp"
 #include "Engine.hpp"
 #include "glm/ext/quaternion_trigonometric.hpp"
+#include "glm/geometric.hpp"
 #include "input/InputManager.hpp"
+#include "physics/KinematicCharacterController.hpp"
 #include <GLFW/glfw3.h>
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace eng {
+
+void PlayerControllerComponent::Init() {
+  m_kinematicController =
+      std::make_unique<KinematicCharacterController>(0.4f, 1.2f);
+}
 
 void PlayerControllerComponent::Update(float deltaTime) {
 
   auto& inputManager = Engine::GetInstance().GetInputManager();
   auto rotation = m_owner->GetRotation();
 
-  if (inputManager.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT)) {
+  if (inputManager.IsMousePositionChanged()) {
 
     auto& oldPos = inputManager.GetMousePositionOld();
     auto& currentPos = inputManager.GetMousePositionCurrent();
@@ -21,16 +28,19 @@ void PlayerControllerComponent::Update(float deltaTime) {
     float deltaY = currentPos.y - oldPos.y;
 
     // rotate around Y axis
-    float yAngle = -deltaX * m_sensitivity * deltaTime;
-    glm::quat yRot = glm::angleAxis(yAngle, glm::vec3(0.0f, 1.0f, 0.0f));
+    float yDeltaAngle = -deltaX * m_sensitivity * deltaTime;
+    m_yRot += yDeltaAngle;
+    glm::quat yRot =
+        glm::angleAxis(glm::radians(m_yRot), glm::vec3(0.0f, 1.0f, 0.0f));
 
     // rotate around X axis
-    float xAngle = -deltaY * m_sensitivity * deltaTime;
-    glm::vec3 right = rotation * glm::vec3(1.0f, 0.0f, 0.0f);
-    glm::quat xRot = glm::angleAxis(xAngle, right);
+    float xDeltaAngle = -deltaY * m_sensitivity * deltaTime;
+    m_xRot += xDeltaAngle;
+    m_xRot = std::clamp(m_xRot, -89.0f, 89.0f);
+    glm::quat xRot =
+        glm::angleAxis(glm::radians(m_xRot), glm::vec3(1.0f, 0.0f, 0.0f));
 
-    glm::quat deltaRot = yRot + xRot;
-    rotation = glm::normalize(deltaRot * rotation);
+    rotation = glm::normalize(yRot * xRot);
 
     m_owner->SetRotation(rotation);
   }
@@ -38,30 +48,32 @@ void PlayerControllerComponent::Update(float deltaTime) {
   glm::vec3 front = rotation * glm::vec3(0.0f, 0.0f, 1.0f);
   glm::vec3 right = rotation * glm::vec3(1.0f, 0.0f, 0.0f);
 
-  auto position = m_owner->GetPosition();
-
-  auto& input = eng::Engine::GetInstance().GetInputManager();
+  glm::vec3 move(0.0f);
 
   // left and right movement
   if (inputManager.IsKeyPressed(GLFW_KEY_A)) {
-
-    position -= right * m_moveSpeed * deltaTime;
-
-  } else if (input.IsKeyPressed(GLFW_KEY_D)) {
-
-    position += right * m_moveSpeed * deltaTime;
+    move -= right;
+  } else if (inputManager.IsKeyPressed(GLFW_KEY_D)) {
+    move += right;
   }
 
   // vertical movement
   if (inputManager.IsKeyPressed(GLFW_KEY_W)) {
-
-    position -= front * m_moveSpeed * deltaTime;
-
+    move -= front;
   } else if (inputManager.IsKeyPressed(GLFW_KEY_S)) {
-
-    position += front * m_moveSpeed * deltaTime;
+    move += front;
   }
-  m_owner->SetPosition(position);
+
+  if (inputManager.IsKeyPressed(GLFW_KEY_SPACE)) {
+    m_kinematicController->Jump(glm::vec3(0.0f, 5.0f, 0.0f));
+  }
+
+  if (glm::dot(move, move) > 0) {
+    move = glm::normalize(move);
+  }
+  m_kinematicController->Walk(move * m_moveSpeed * deltaTime);
+
+  m_owner->SetPosition(m_kinematicController->GetPosition());
 }
 
 } // namespace eng

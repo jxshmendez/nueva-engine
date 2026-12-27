@@ -57,6 +57,8 @@ add_library(Engine
         source/physics/Collider.cpp
         source/physics/RigidBody.hpp
         source/physics/RigidBody.cpp
+        source/physics/KinematicCharacterController.hpp
+        source/physics/KinematicCharacterController.cpp
         source/eng.hpp
         source/io/FileSystem.hpp
         source/io/FileSystem.cpp
